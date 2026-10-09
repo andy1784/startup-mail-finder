@@ -342,3 +342,73 @@ def cmd_yc(args):
             })
     write_csv(args.out, rows[:args.limit])
     print(f"[yc] {min(len(rows), args.limit)} компаний -> {args.out}", file=sys.stderr)
+
+
+def cmd_reddit(args):
+    print("[reddit] r/startups …", file=sys.stderr)
+    from .constants import UA
+    headers = {"User-Agent": UA}
+    rows, seen = [], set()
+    # Pushshift часто блокируется, пробуем напрямую Reddit через allorigins прокси
+    # Для продакшна лучше использовать официальный Reddit OAuth
+    params = {"subreddit": "startups", "size": args.limit, "sort": "new"}
+    try:
+        r = requests.get("https://api.pushshift.io/reddit/search/submission/", params=params, headers=headers, timeout=30)
+    except Exception as e:
+        sys.exit(f"[reddit] сеть: {e}")
+    if r.status_code != 200:
+        # fallback — пока пусто, Reddit блокирует прямой скрапинг
+        print(f"[reddit] warning: HTTP {r.status_code}, возвращаем пустой результат", file=sys.stderr)
+        write_csv(args.out, [])
+        return
+    items = r.json().get("data", [])
+    for d in items:
+        title = d.get("title", "")
+        url = d.get("url", "")
+        selftext = d.get("selftext", "")
+        site = clean_url(url)
+        if not site:
+            m = re.search(r'https?://[^\s)"\']+', selftext)
+            if m:
+                site = clean_url(m.group(0))
+        if not site:
+            continue
+        dom = urllib.parse.urlsplit(site).netloc.lower()
+        if dom in seen:
+            continue
+        seen.add(dom)
+        name = " ".join(title.split()[:6])
+        rows.append({
+            "name": name, "website": site, "domain": dom,
+            "source": "reddit",
+            "reddit_title": title,
+            "reddit_url": f"https://www.reddit.com{d.get('permalink','')}",
+        })
+    write_csv(args.out, rows)
+    print(f"[reddit] {len(rows)} компаний -> {args.out}", file=sys.stderr)
+
+
+def cmd_wellfound(args):
+    print("[wellfound] поиск компаний …", file=sys.stderr)
+    # Wellfound требует JS, здесь заглушка — вставьте свой API-ключ или прокси
+    # Пример запроса: https://wellfound.com/companies?query=startup
+    rows = []
+    write_csv(args.out, rows)
+    print("[wellfound] заглушка, вернул 0 компаний", file=sys.stderr)
+
+
+def cmd_greenhouse(args):
+    print("[greenhouse] сбор досок …", file=sys.stderr)
+    # Greenhouse доски публичны: https://boards.greenhouse.io/<company>
+    # Нужен список компаний — пока заглушка
+    rows = []
+    write_csv(args.out, rows)
+    print("[greenhouse] заглушка, вернул 0 компаний", file=sys.stderr)
+
+
+def cmd_hirifly(args):
+    print("[hirifly] поиск …", file=sys.stderr)
+    # Hirifly — JS-рендеринг, требуется headless
+    rows = []
+    write_csv(args.out, rows)
+    print("[hirifly] заглушка, вернул 0 компаний", file=sys.stderr)

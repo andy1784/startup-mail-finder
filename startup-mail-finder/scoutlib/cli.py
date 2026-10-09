@@ -8,7 +8,7 @@ from .drafts import cmd_drafts
 from .people import cmd_people
 from .pipeline import cmd_merge, cmd_run
 from .send import cmd_send
-from .sources import cmd_osm, cmd_places, cmd_wikidata, cmd_yc
+from .sources import cmd_osm, cmd_places, cmd_wikidata, cmd_yc, cmd_reddit, cmd_wellfound, cmd_greenhouse, cmd_hirifly
 
 DOC = """scout — бесплатный поиск стартапов и публичных email-адресов компаний.
 
@@ -77,6 +77,26 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--token", default=os.environ.get("YC_API_TOKEN", ""))
     p.add_argument("-o", "--out", default="companies.csv")
     p.set_defaults(func=cmd_yc)
+
+    p = sub.add_parser("reddit", help="стартапы из r/startups")
+    p.add_argument("--limit", type=int, default=100)
+    p.add_argument("-o", "--out", default="companies.csv")
+    p.set_defaults(func=cmd_reddit)
+
+    p = sub.add_parser("wellfound", help="поиск на Wellfound/AngelList")
+    p.add_argument("--limit", type=int, default=100)
+    p.add_argument("-o", "--out", default="companies.csv")
+    p.set_defaults(func=cmd_wellfound)
+
+    p = sub.add_parser("greenhouse", help="сбор компаний с Greenhouse boards")
+    p.add_argument("--limit", type=int, default=100)
+    p.add_argument("-o", "--out", default="companies.csv")
+    p.set_defaults(func=cmd_greenhouse)
+
+    p = sub.add_parser("hirifly", help="поиск на Hirifly")
+    p.add_argument("--limit", type=int, default=100)
+    p.add_argument("-o", "--out", default="companies.csv")
+    p.set_defaults(func=cmd_hirifly)
 
     p = sub.add_parser("people", help="первые лица компаний + их адреса")
     p.add_argument("-i", "--input", default="companies.csv")
