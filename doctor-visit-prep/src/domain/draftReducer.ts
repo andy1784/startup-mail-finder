@@ -1,5 +1,7 @@
 import type { Draft, Step, Concern, Question } from './draft';
+import { createEmptyDraft } from './draft';
 export type DraftAction =
+  | { type:'reset' }
   | { type:'set-step'; step:Step }
   | { type:'add-concern'; concern:Concern }
   | { type:'update-concern'; id:string; patch:Partial<Pick<Concern,'text'|'onsetDate'>> }
@@ -8,6 +10,7 @@ export type DraftAction =
   | { type:'update-question'; id:string; text:string }
   | { type:'remove-question'; id:string };
 export function draftReducer(state: Draft, action: DraftAction): Draft {
+  if(action.type === 'reset') return createEmptyDraft();
   const base = { ...state, updatedAt: new Date().toISOString() };
   switch(action.type) {
     case 'set-step': return { ...base, currentStep: action.step };

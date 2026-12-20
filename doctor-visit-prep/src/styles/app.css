@@ -10,6 +10,7 @@ h1 { margin:.15em 0 .25em; font-family:Fraunces,Georgia,serif; font-size:clamp(2
 .primary-button,.secondary-button { border:0; border-radius:14px; min-height:48px; padding:12px 20px; font:700 1rem/1.2 inherit; cursor:pointer; }
 .primary-button { background:var(--primary); color:var(--white); }
 .secondary-button { background:#edf4f1; color:var(--ink); }
+.text-button { border:0; background:transparent; color:var(--muted); text-decoration:underline; margin-top:14px; cursor:pointer; }
 .primary-button:focus-visible,.secondary-button:focus-visible,textarea:focus-visible,input:focus-visible { outline:3px solid var(--coral); outline-offset:3px; }
 .field { display:grid; gap:8px; margin:18px 0; font-weight:700; }
 textarea,input { width:100%; border:1px solid #b9cbc5; border-radius:12px; background:#fff; color:var(--ink); padding:12px; font:inherit; }

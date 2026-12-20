@@ -1,13 +1,15 @@
-import { useReducer } from 'react';
-import { createEmptyDraft } from './domain/draft';
-import { draftReducer } from './domain/draftReducer';
+import { useDraft } from './storage/useDraft';
+
+
 
 export default function App() {
-  const [draft, dispatch] = useReducer(draftReducer, createEmptyDraft());
+  const { draft, dispatch, storageStatus, clearDraft } = useDraft();
   const next = () => dispatch({ type:'set-step', step: draft.currentStep === 'concerns' ? 'dates' : draft.currentStep === 'dates' ? 'questions' : draft.currentStep === 'questions' ? 'review' : 'concerns' });
   const back = () => dispatch({ type:'set-step', step: draft.currentStep === 'dates' ? 'concerns' : draft.currentStep === 'questions' ? 'dates' : draft.currentStep === 'review' ? 'questions' : 'welcome' });
 
-  if (draft.currentStep === 'welcome') return <main className="welcome"><section className="welcome-card" aria-labelledby="welcome-title"><p className="eyebrow">Подготовка к разговору с врачом</p><h1 id="welcome-title">Рядом</h1><p>Соберите свои мысли и подготовиться к приёму спокойно: жалобы, даты появления и вопросы для врача.</p><p className="privacy-note">Заметки остаются на этом устройстве и не отправляются на сервер.</p><button type="button" className="primary-button" onClick={() => dispatch({type:'set-step',step:'concerns'})}>Начать подготовку</button></section></main>;
+  const storageText = storageStatus === 'restored' || storageStatus === 'saved' ? 'Сохранено на этом устройстве' : storageStatus === 'failed' ? 'Не удалось сохранить на этом устройстве' : 'Хранилище недоступно; черновик не сохранён';
+  const clearControl = <button type="button" className="text-button" onClick={() => { if(window.confirm('Удалить весь локальный черновик? Это действие нельзя отменить.')) clearDraft(); }}>Удалить черновик</button>;
+  if (draft.currentStep === 'welcome') return <main className="welcome"><section className="welcome-card" aria-labelledby="welcome-title"><p className="eyebrow">Подготовка к разговору с врачом</p><h1 id="welcome-title">Рядом</h1><p>Соберите свои мысли и подготовиться к приёму спокойно: жалобы, даты появления и вопросы для врача.</p><p className="privacy-note">{storageText}. Заметки остаются на этом устройстве и не отправляются на сервер.</p>{clearControl}<button type="button" className="primary-button" onClick={() => dispatch({type:'set-step',step:'concerns'})}>Начать подготовку</button></section></main>;
 
   const navigation = <div className="step-actions"><button type="button" className="secondary-button" onClick={back}>Назад</button><button type="button" className="primary-button" onClick={next}>Продолжить</button></div>;
   if (draft.currentStep === 'concerns') return <main className="flow"><section className="step-card"><p className="eyebrow">Шаг 1 из 4</p><h1>Что вас беспокоит?</h1>{draft.concerns.map((c,i)=><label className="field" key={c.id}>Жалоба {i+1}<textarea value={c.text} onChange={e=>dispatch({type:'update-concern',id:c.id,patch:{text:e.target.value}})} /></label>)}<button type="button" className="secondary-button" onClick={()=>dispatch({type:'add-concern',concern:{id:'c'+Date.now(),text:'',onsetDate:null}})}>Добавить жалобу</button>{navigation}</section></main>;
