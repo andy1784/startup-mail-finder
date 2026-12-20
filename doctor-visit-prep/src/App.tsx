@@ -1,0 +1,20 @@
+import { useDraft } from './storage/useDraft';
+import { SummaryDocument } from './components/SummaryDocument';
+
+
+
+export default function App() {
+  const { draft, dispatch, storageStatus, clearDraft } = useDraft();
+  const next = () => dispatch({ type:'set-step', step: draft.currentStep === 'concerns' ? 'dates' : draft.currentStep === 'dates' ? 'questions' : draft.currentStep === 'questions' ? 'review' : 'concerns' });
+  const back = () => dispatch({ type:'set-step', step: draft.currentStep === 'dates' ? 'concerns' : draft.currentStep === 'questions' ? 'dates' : draft.currentStep === 'review' ? 'questions' : 'welcome' });
+
+  const storageText = storageStatus === 'restored' || storageStatus === 'saved' ? 'Сохранено на этом устройстве' : storageStatus === 'failed' ? 'Не удалось сохранить на этом устройстве' : 'Хранилище недоступно; черновик не сохранён';
+  const clearControl = <button type="button" className="text-button" onClick={() => { if(window.confirm('Удалить весь локальный черновик? Это действие нельзя отменить.')) clearDraft(); }}>Удалить черновик</button>;
+  if (draft.currentStep === 'welcome') return <main className="welcome"><section className="welcome-card" aria-labelledby="welcome-title"><p className="eyebrow">Подготовка к разговору с врачом</p><h1 id="welcome-title">Рядом</h1><p>Соберите свои мысли и подготовиться к приёму спокойно: жалобы, даты появления и вопросы для врача.</p><p className="privacy-note">{storageText}. Заметки остаются на этом устройстве и не отправляются на сервер.</p>{clearControl}<button type="button" className="primary-button" onClick={() => dispatch({type:'set-step',step:'concerns'})}>Начать подготовку</button></section></main>;
+
+  const navigation = <div className="step-actions"><button type="button" className="secondary-button" onClick={back}>Назад</button><button type="button" className="primary-button" onClick={next}>Продолжить</button></div>;
+  if (draft.currentStep === 'concerns') return <main className="flow"><section className="step-card"><p className="eyebrow">Шаг 1 из 4</p><h1>Что вас беспокоит?</h1>{draft.concerns.map((c,i)=><label className="field" key={c.id}>Жалоба {i+1}<textarea value={c.text} onChange={e=>dispatch({type:'update-concern',id:c.id,patch:{text:e.target.value}})} /></label>)}<button type="button" className="secondary-button" onClick={()=>dispatch({type:'add-concern',concern:{id:'c'+Date.now(),text:'',onsetDate:null}})}>Добавить жалобу</button>{navigation}</section></main>;
+  if (draft.currentStep === 'dates') return <main className="flow"><section className="step-card"><p className="eyebrow">Шаг 2 из 4</p><h1>Когда это появилось?</h1>{draft.concerns.length ? draft.concerns.map((c,i)=><label className="field" key={c.id}>{c.text || 'Жалоба '+(i+1)}<input type="date" value={c.onsetDate ?? ''} onChange={e=>dispatch({type:'update-concern',id:c.id,patch:{onsetDate:e.target.value || null}})} /></label>) : <p>Без жалоб можно продолжить без дат.</p>}{navigation}</section></main>;
+  if (draft.currentStep === 'questions') return <main className="flow"><section className="step-card"><p className="eyebrow">Шаг 3 из 4</p><h1>Что хотите спросить у врача?</h1>{draft.questions.map((q,i)=><label className="field" key={q.id}>Вопрос {i+1}<textarea value={q.text} onChange={e=>dispatch({type:'update-question',id:q.id,text:e.target.value})} /></label>)}<button type="button" className="secondary-button" onClick={()=>dispatch({type:'add-question',question:{id:'q'+Date.now(),text:''}})}>Добавить вопрос</button>{navigation}</section></main>;
+  return <main className="flow"><section className="step-card"><p className="eyebrow no-print">Шаг 4 из 4</p><div className="no-print"><h1>Проверьте сводку</h1></div><SummaryDocument draft={draft}/><div className="step-actions no-print"><button type="button" className="secondary-button" onClick={back}>Назад</button><button type="button" className="primary-button" onClick={() => window.print()}>Распечатать / сохранить в PDF</button></div></section></main>;
+}
