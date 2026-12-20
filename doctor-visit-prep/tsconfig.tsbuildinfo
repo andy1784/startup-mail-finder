@@ -1,1 +1,1 @@
-{"root":["./src/App.test.tsx","./src/App.tsx","./src/main.tsx","./src/test/setup.ts"],"version":"5.8.3"}
+{"root":["./src/App.test.tsx","./src/App.tsx","./src/main.tsx","./src/domain/draft.test.ts","./src/domain/draft.ts","./src/domain/draftReducer.test.ts","./src/domain/draftReducer.ts","./src/storage/draftStorage.test.ts","./src/storage/draftStorage.ts","./src/test/setup.ts"],"version":"5.8.3"}
