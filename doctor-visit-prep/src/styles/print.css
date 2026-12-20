@@ -1,0 +1,10 @@
+@media print {
+  :root { color:#000; background:#fff; }
+  body { background:#fff !important; }
+  .no-print, .step-actions, .text-button, button, nav { display:none !important; }
+  .flow { display:block; min-height:auto; padding:0; }
+  .step-card { width:100%; max-width:none; border:0; box-shadow:none; padding:0; }
+  .summary-document { white-space:normal; overflow-wrap:anywhere; }
+  .summary-document section { break-inside:avoid-page; }
+  .summary-document p { orphans:3; widows:3; }
+}
